@@ -74,6 +74,8 @@
   footer b{color:rgba(247,243,236,.85);font-weight:600;letter-spacing:.08em}
   footer a{color:#fff;text-decoration:underline;text-decoration-color:rgba(242,192,138,.55);text-decoration-thickness:1px;text-underline-offset:3px;display:inline-block;padding:6px 4px;margin:-6px -4px}
   footer .sep{opacity:.45;margin:0 .55em}
+  footer .mob{display:none}
+  @media (max-width:700px){ footer .mob{display:inline} }
   [data-lang]{display:none}
   html[lang="fr"] [data-lang="fr"],html[lang="en"] [data-lang="en"]{display:inline}
 
@@ -163,8 +165,7 @@
   @media (max-width:700px){
     footer{font-size:10px;line-height:1.6}
     .coord{font-size:10.5px;letter-spacing:.22em}
-    footer .bl{display:block}
-    footer > .sep,footer .br{display:none}
+    footer .pc{display:none}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}
@@ -193,8 +194,8 @@
   </header>
 
   <footer class="apparait" style="animation-delay:6s">
-    <span class="bl"><b>GOKYO S.à r.l.-S</b></span><span class="sep">·</span><span class="bl"><span data-lang="fr">Société à responsabilité limitée simplifiée de droit luxembourgeois</span><span data-lang="en">Simplified limited liability company under Luxembourg law</span></span><span class="sep">·</span><span class="bl">131, rue de Hollerich, L-1741 Luxembourg</span><br class="br">
-    <span class="bl"><span data-lang="fr">RCS Luxembourg</span><span data-lang="en">Luxembourg Trade and Companies Register</span> B239634</span><span class="sep">·</span><span class="bl"><span data-lang="fr">TVA</span><span data-lang="en">VAT</span> LU31725054</span><span class="sep">·</span><span class="bl"><a href="mailto:contact@gokyo.lu">contact@gokyo.lu</a><span class="sep">·</span>© 2026</span><span class="sep">·</span><span class="bl"><a href="#apropos" id="ouvrir"><span data-lang="fr">Mentions et crédits</span><span data-lang="en">Notices &amp; credits</span></a><span class="sep">·</span><a href="making-of/">Making of</a></span>
+    <span class="pc"><span class="bl"><b>GOKYO S.à r.l.-S</b></span><span class="sep">·</span><span class="bl"><span data-lang="fr">Société à responsabilité limitée simplifiée de droit luxembourgeois</span><span data-lang="en">Simplified limited liability company under Luxembourg law</span></span><span class="sep">·</span><span class="bl">131, rue de Hollerich, L-1741 Luxembourg</span><br>
+    <span class="bl"><span data-lang="fr">RCS Luxembourg</span><span data-lang="en">Luxembourg Trade and Companies Register</span> B239634</span><span class="sep">·</span><span class="bl"><span data-lang="fr">TVA</span><span data-lang="en">VAT</span> LU31725054</span><span class="sep">·</span></span><span class="mob"><b>GOKYO S.à r.l.-S</b><span class="sep">·</span>© 2026<br></span><a href="mailto:contact@gokyo.lu">contact@gokyo.lu</a><span class="sep pc">·</span><span class="pc">© 2026</span><span class="sep">·</span><a href="#apropos" id="ouvrir"><span data-lang="fr">Mentions et crédits</span><span data-lang="en">Notices &amp; credits</span></a><span class="sep">·</span><a href="making-of/">Making of</a>
   </footer>
   <p class="cle"><span data-lang="fr">Douze bases. Un hélicoptère. À chaque escale, une rencontre.</span><span data-lang="en">Twelve bases. One helicopter. At every landing, an encounter.</span></p>
 </div>
@@ -216,7 +217,7 @@
     <h2>Conception et réalisation</h2>
     <p>© 2026 NiderLabs, pour GOKYO S.à r.l.-S. Tous droits réservés.</p>
     <h2>Éditeur</h2>
-    <p>GOKYO S.à r.l.-S · 131, rue de Hollerich, L-1741 Luxembourg · RCS Luxembourg B239634 · TVA LU31725054 · <a href="mailto:contact@gokyo.lu">contact@gokyo.lu</a></p>
+    <p>GOKYO S.à r.l.-S, société à responsabilité limitée simplifiée de droit luxembourgeois · 131, rue de Hollerich, L-1741 Luxembourg · RCS Luxembourg B239634 · TVA LU31725054 · <a href="mailto:contact@gokyo.lu">contact@gokyo.lu</a></p>
     <p class="petit">Ce site ne dépose aucun cookie et ne mesure pas l’audience. Seul votre choix de langue est conservé dans votre navigateur.</p>
   </div>
   <div data-lang="en">
@@ -234,7 +235,7 @@
     <h2>Design and development</h2>
     <p>© 2026 NiderLabs, for GOKYO S.à r.l.-S. All rights reserved.</p>
     <h2>Publisher</h2>
-    <p>GOKYO S.à r.l.-S · 131, rue de Hollerich, L-1741 Luxembourg · Luxembourg Trade and Companies Register B239634 · VAT LU31725054 · <a href="mailto:contact@gokyo.lu">contact@gokyo.lu</a></p>
+    <p>GOKYO S.à r.l.-S, simplified limited liability company under Luxembourg law · 131, rue de Hollerich, L-1741 Luxembourg · Luxembourg Trade and Companies Register B239634 · VAT LU31725054 · <a href="mailto:contact@gokyo.lu">contact@gokyo.lu</a></p>
     <p class="petit">This site sets no cookies and does not measure traffic. Only your language choice is kept in your browser.</p>
   </div>
 </dialog>
@@ -569,7 +570,8 @@
       SOMMETS.forEach(function(s){ var d=Math.hypot(s.x-lecture.x,s.y-lecture.y); if(d<dmin){ dmin=d; proche=s; } });
       var alt=Math.round((lecture.h*4000+3000)/10)*10;
       etiquette.innerHTML=proche?'<b>'+proche.nom+'</b>'+nombre(proche.alt)+' m':nombre(alt)+' m';
-      etiquette.style.transform='translate('+(curseur[0]+18)+'px,'+(curseur[1]-10)+'px)';
+      var ew=etiquette.offsetWidth||90, ex=curseur[0]+18; if(ex+ew>scene.clientWidth-10) ex=Math.max(10,curseur[0]-18-ew);
+      etiquette.style.transform='translate('+ex+'px,'+(curseur[1]-10)+'px)';
       etiquette.classList.add('vue');
       gl.uniform2f(U.CP,lecture.x,lecture.y);
     } else etiquette.classList.remove('vue');
