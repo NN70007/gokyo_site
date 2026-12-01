@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var $ = function (s) { return document.querySelector(s); };
-  var jeton = null, reglages = null;
+  var jeton = null, reglages = null, ouv = null;
   var ROLES = ["AIRPORT 1 · DEPARTURE", "AIRPORT 2 · DESTINATION", "AIRPORT 3 · ALTERNATE"];
   var SUF = ["", "2", "3"];
   var pad = function (n) { return (n < 10 ? "0" : "") + n; };
@@ -63,6 +63,7 @@
     if (o.appli === "alier") { lierAppli(o); return; }
     $("#note-appli").hidden = o.appli !== "liee";
     jeton = o.jeton; reglages = o.reglages;
+    ouv = o;
     if (window.onAviatorOpen) window.onAviatorOpen(o.jeton, o);
     afficher(o);
     memoInfo();
@@ -243,6 +244,24 @@
     }).then(function () { b.disabled = false; b.textContent = "Save to my watch"; m.scrollIntoView({ block: "center" }); });
   });
 
+  // Encart « avis » : après la confirmation, seulement pour une montre installée depuis 3 jours ou plus.
+  // Deux choix égaux : laisser un avis sur le Store, ou nous signaler un problème. « Not now » le masque 30 jours.
+  var STORE = { face: "7c471782-afb4-4a52-87f0-15e15531cc6c", app: "c45be475-6989-415b-88cc-1d7c8700e4f8" };
+  function montrerAvis() {
+    var box = $("#avis-store");
+    if (!box || !ouv || !(ouv.jours >= 3)) return;
+    var t = 0;
+    try { t = Number(localStorage.getItem("cw-avis-plustard")) || 0; } catch (e) {}
+    if (Date.now() - t < 30 * 86400000) return;
+    $("#avis-lien").href = "https://apps.garmin.com/apps/" + (STORE[ouv.produit] || STORE.face);
+    $("#avis-pb").href = "mailto:" + "contact" + "@" + "gokyo.lu" + "?subject=" + encodeURIComponent("Crosswind problem");
+    box.hidden = false;
+  }
+  if ($("#avis-plustard")) $("#avis-plustard").addEventListener("click", function () {
+    try { localStorage.setItem("cw-avis-plustard", String(Date.now())); } catch (e) {}
+    $("#avis-store").hidden = true;
+  });
+
   // Après l'enregistrement : la montre a-t-elle reçu les réglages ? (elle passe toutes les 5 minutes)
   var suivi = null;
   function suivre(m) {
@@ -272,6 +291,7 @@
         if (o.recu) {
           fini = true; clearInterval(suivi.t);
           msg(m, "\u2713 Your watch has your new settings.", true);
+          montrerAvis();
         } else afficher();
       }).catch(function () { /* nouvel essai au prochain tour */ });
     };

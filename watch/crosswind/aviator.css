@@ -572,3 +572,9 @@ a.puce-m.bientot{border-style:dashed;color:var(--encre-3);text-decoration:none}
 .sablier{flex:none;width:22px;height:22px;border-radius:50%;border:3px solid currentColor;border-top-color:transparent;animation:tourne 1s linear infinite}
 @keyframes tourne{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.sablier{animation:none}}
+
+/* Encart « avis » (après la confirmation de réception) */
+.avis-store h2{margin:0}
+.avis-store .ligne{display:flex;flex-wrap:wrap;gap:12px}
+.avis-store a.bouton{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;flex:1 1 220px}
+.lien-discret{align-self:flex-start;background:none;border:none;padding:6px 0;color:var(--encre-3);font:600 20px var(--texte);text-decoration:underline;cursor:pointer}
