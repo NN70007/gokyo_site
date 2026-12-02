@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crosswind Tactical – team H-hour and rally point on your Garmin watch</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#080907">
+<link rel="icon" type="image/svg+xml" href="/crosswind/img/icon.svg?v=2">
+<link rel="stylesheet" href="/crosswind/aviator.css?v=38">
+<script src="/crosswind/commun.js?v=3"></script>
+<script src="/tactical/mgrs.js?v=1"></script>
+<style>
+  :root{--ambre-t:#E89E28}
+  .tac{max-width:680px;width:100%;display:flex;flex-direction:column;gap:22px}
+  .tac{--titre:Mono,ui-monospace,monospace}
+  .tac h1{font:700 38px Inter,system-ui,sans-serif;margin:0;letter-spacing:1px;text-transform:uppercase}
+  .tac h1 span{color:var(--ambre-t)}
+  .beta{font-size:18px;color:var(--encre-3);margin:0}
+  .tac input.txt{height:72px;width:100%;box-sizing:border-box;border-radius:14px;border:2px solid var(--bord);background:var(--champ);color:var(--encre);font:700 30px var(--titre);letter-spacing:2px;padding:0 16px;text-transform:uppercase}
+  .tac input[type=date],.tac input[type=time]{height:72px;border-radius:14px;border:2px solid var(--bord);background:var(--champ);color:var(--encre);font:600 22px Inter,system-ui,sans-serif;padding:0 10px;flex:1 1 100%;min-width:0}
+  #rp{font-size:24px;letter-spacing:0}
+  .ligne{display:flex;gap:12px;flex-wrap:wrap}
+  .ligne>*{flex:1}
+  .gros-code{font:400 54px var(--titre);letter-spacing:4px;white-space:nowrap;text-align:center;color:var(--ambre-t)}
+  .membres{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .membres li{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:var(--champ);border:1px solid var(--trait);font:700 24px var(--titre);letter-spacing:1px}
+  .membres .etat{font:600 17px var(--texte);letter-spacing:0}
+  .membres .ok{color:var(--vert)} .membres .att{color:var(--ambre)}
+  .apercu{font:700 22px var(--titre);color:var(--encre-2);letter-spacing:1px;min-height:30px}
+  .lecture{font:700 28px var(--titre);letter-spacing:1px}
+  .lecture small{display:block;font:500 17px var(--texte);color:var(--encre-3);letter-spacing:0}
+  details.aide-long{font-size:19px;color:var(--encre-2)}
+  details.aide-long summary{cursor:pointer;font-weight:700;color:var(--encre)}
+  details.aide-long li{margin:6px 0}
+  .invite{border-color:var(--ambre-t)}
+</style>
+</head>
+<body>
+<main>
+  <div class="tac">
+    <h1>Crosswind <span>Tactical</span></h1>
+    <p class="aide">NATO-style watch face: DTG, zone letter, Zulu, MGRS, BMNT / EENT. Set your callsign, create or join a team, and share an <b>H-hour</b> and a <b>rally point</b> with every watch of the team.</p>
+    <p class="beta">Private beta – free.</p>
+
+    <div class="carte invite" id="invite" hidden><span>You are invited to team <b id="invite-code"></b>. Enter the code of <b>your</b> watch to join.</span></div>
+
+    <form id="form-code" class="carte" novalidate>
+      <label class="titre" for="code">WATCH CODE</label>
+      <input class="code" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000" required>
+      <p class="aide">Tap the watch face: it shows a QR code and this 6-digit code (it changes every few minutes).</p>
+      <button class="bouton" type="submit">Continue</button>
+      <div class="message err" id="err-code" role="alert" hidden></div>
+    </form>
+
+    <div id="zone" hidden>
+      <div class="tac">
+        <form id="form-indic" class="carte" novalidate>
+          <label class="titre" for="indic">CALLSIGN</label>
+          <input class="txt" id="indic" maxlength="12" placeholder="NIDER 1" autocomplete="off">
+          <button class="bouton second" type="submit">Save callsign</button>
+          <div class="message" id="msg-indic" role="status" hidden></div>
+        </form>
+
+        <!-- no team -->
+        <div id="sans-equipe" class="tac">
+          <form id="form-rejoindre" class="carte" novalidate>
+            <label class="titre" for="code-equipe">JOIN A TEAM</label>
+            <input class="txt" id="code-equipe" maxlength="7" placeholder="K7Q-M3X" autocomplete="off">
+            <button class="bouton" type="submit">Join</button>
+            <div class="message" id="msg-rejoindre" role="status" hidden></div>
+          </form>
+          <form id="form-creer" class="carte" novalidate>
+            <label class="titre" for="nom-equipe">OR CREATE A TEAM (YOU ARE THE LEADER)</label>
+            <input class="txt" id="nom-equipe" maxlength="16" placeholder="ALPHA" autocomplete="off">
+            <button class="bouton second" type="submit">Create team</button>
+            <div class="message" id="msg-creer" role="status" hidden></div>
+          </form>
+        </div>
+
+        <!-- in a team -->
+        <div id="avec-equipe" class="tac" hidden>
+          <div class="carte">
+            <label class="titre">TEAM <span id="nom-eq"></span></label>
+            <div class="gros-code" id="code-eq"></div>
+            <p class="aide" id="role"></p>
+            <button class="bouton second" type="button" id="partager">Share the team code</button>
+            <div class="message" id="msg-partage" role="status" hidden></div>
+          </div>
+
+          <form id="form-op" class="carte" novalidate>
+            <label class="titre">OPERATION</label>
+            <input class="txt" id="op" maxlength="16" placeholder="NIGHT NAV" autocomplete="off">
+            <label class="titre">H-HOUR</label>
+            <div class="choix" role="radiogroup" aria-label="Time zone of the H-hour">
+              <label><input type="radio" name="tz" value="z" checked> ZULU</label>
+              <label><input type="radio" name="tz" value="l"> LOCAL</label>
+            </div>
+            <div class="ligne"><input type="date" id="h-date"><input type="time" id="h-heure" step="60"></div>
+            <div class="apercu" id="h-apercu"></div>
+            <label class="titre" for="rp">RALLY POINT (MGRS)</label>
+            <input class="txt" id="rp" maxlength="24" placeholder="32U KA 9411 0062" autocomplete="off">
+            <div class="ligne"><input class="txt" id="rp-nom" maxlength="10" placeholder="RP1" autocomplete="off"><button class="bouton second" type="button" id="ici">Use this phone's position</button></div>
+            <div class="apercu" id="rp-apercu"></div>
+            <button class="bouton" type="submit" id="envoyer">Send to the team</button>
+            <div class="ligne"><button class="bouton second" type="button" id="eff-h">Clear H-hour</button><button class="bouton second" type="button" id="eff-rp">Clear rally point</button></div>
+            <div class="message" id="msg-op" role="status" hidden></div>
+          </form>
+
+          <div class="carte" id="lecture" hidden>
+            <label class="titre">OPERATION</label>
+            <div class="lecture" id="l-op"></div>
+            <div class="lecture" id="l-h"></div>
+            <div class="lecture" id="l-rp"></div>
+            <p class="aide">Only the team leader can change the operation.</p>
+          </div>
+
+          <div class="carte">
+            <label class="titre">TEAM WATCHES</label>
+            <ul class="membres" id="membres"></ul>
+            <p class="aide">✓ = the watch has the latest version. Watches check every 5 minutes, through their phone (Bluetooth on, Garmin Connect running). This list refreshes by itself.</p>
+          </div>
+
+          <button class="bouton second" type="button" id="quitter">Leave the team</button>
+        </div>
+      </div>
+    </div>
+
+    <details class="aide-long carte">
+      <summary>How it works – and its limits</summary>
+      <ul>
+        <li><b>Leader:</b> tap the face, scan the QR code, create the team, then share its 6-character code.</li>
+        <li><b>Each team member:</b> tap <b>his own</b> watch, scan its QR code, enter the team code. Each watch keeps its own code: nobody can join with somebody else's watch.</li>
+        <li><b>H-hour</b> and <b>rally point</b> reach every watch within about 5 minutes, through its phone. Check the ✓ list before leaving: once received, they stay on the watch without phone or network.</li>
+        <li>The watch shows the countdown (H-02:15, then H+00:40) and the <b>bearing (true) and distance</b> to the rally point from its <b>last GPS fix</b>. A watch face cannot switch the GPS on: the fix is refreshed whenever an activity with GPS runs. Its age is shown next to the MGRS when older than 15 minutes.</li>
+        <li><b>To navigate</b> to the rally point: on the watch, Navigation › Coordinates, position format MGRS, and type the MGRS shown here.</li>
+        <li><b>Privacy:</b> your watch position never leaves your watch. The server only keeps what you type: callsign, team name, operation, H-hour and rally point. A team is deleted when its last watch leaves.</li>
+        <li>Not for life-critical navigation. Information only.</li>
+      </ul>
+    </details>
+  </div>
+</main>
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var jeton = null, etat = null, minuterie = null;
+  var MOIS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  function msg(el, txt, ok) { el.textContent = txt; el.className = "message " + (ok ? "ok" : "err"); el.hidden = false; }
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function dtg(ms) { var d = new Date(ms); return p2(d.getUTCDate()) + p2(d.getUTCHours()) + p2(d.getUTCMinutes()) + "Z " + MOIS[d.getUTCMonth()] + " " + p2(d.getUTCFullYear() % 100); }
+  function local(ms) { var d = new Date(ms); return p2(d.getHours()) + p2(d.getMinutes()) + " local, " + d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }); }
+  function codeAff(c) { return c ? c.slice(0, 3) + "-" + c.slice(3) : ""; }
+  var invite = (new URLSearchParams(location.search).get("team") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (invite.length === 6) { $("#invite").hidden = false; $("#invite-code").textContent = codeAff(invite); }
+
+  function ouvrir(code) {
+    var e = $("#err-code"); e.hidden = true;
+    AVIATOR.appel({ action: "aviator.ouvrir", code: code }).then(function (o) {
+      jeton = o.jeton;
+      return AVIATOR.appel({ action: "tac.etat", jeton: jeton });
+    }).then(function (o) {
+      $("#form-code").hidden = true; $("#zone").hidden = false;
+      afficher(o);
+      if (invite.length === 6 && !(o.equipe && o.equipe.code === invite)) $("#code-equipe").value = codeAff(invite);
+      minuterie = setInterval(rafraichir, 30000);
+    }).catch(function (err) { msg(e, err.message || "Error.", false); });
+  }
+  function rafraichir() {
+    if (!jeton || document.hidden) return;
+    AVIATOR.appel({ action: "tac.etat", jeton: jeton }).then(function (o) { afficher(o, true); }).catch(function (err) {
+      if (err.code === "session") { clearInterval(minuterie); msg($("#msg-op"), "Session expired: tap your watch and enter its new code.", false); }
+    });
+  }
+
+  function afficher(o, auto) {
+    etat = o;
+    if (!auto || document.activeElement !== $("#indic")) $("#indic").value = o.indic || "";
+    var e = o.equipe;
+    $("#sans-equipe").hidden = !!e; $("#avec-equipe").hidden = !e;
+    if (!e) return;
+    $("#invite").hidden = true;
+    $("#nom-eq").textContent = e.nom;
+    $("#code-eq").textContent = codeAff(e.code);
+    $("#role").textContent = e.chef ? "You are the team leader: set the operation below." : "Team member: the leader sets the operation.";
+    $("#form-op").hidden = !e.chef; $("#lecture").hidden = e.chef;
+    if (e.chef && !auto) {
+      $("#op").value = e.op || "";
+      if (e.h) remplirH(e.h); else { $("#h-date").value = ""; $("#h-heure").value = ""; }
+      $("#rp").value = e.rp ? MGRS.versMgrs(e.rp.lat, e.rp.lon, 4) : "";
+      $("#rp-nom").value = e.rp ? e.rp.nom : "";
+      apercuH(); apercuRp();
+    }
+    $("#l-op").textContent = e.op || "—";
+    $("#l-h").innerHTML = e.h ? "H " + dtg(e.h) + "<small>" + local(e.h) + "</small>" : "No H-hour";
+    $("#l-rp").innerHTML = e.rp ? (e.rp.nom || "RP") + " " + MGRS.versMgrs(e.rp.lat, e.rp.lon, 4) : "No rally point";
+    var ul = $("#membres"); ul.innerHTML = "";
+    e.membres.forEach(function (m) {
+      var li = document.createElement("li");
+      var n = document.createElement("span"); n.textContent = m.indic + (m.chef ? " ★" : "") + (m.moi ? " (you)" : "");
+      var s = document.createElement("span"); s.className = "etat " + (m.recu ? "ok" : "att");
+      s.textContent = (m.recu ? "✓ received" : "… waiting") + (m.vuMin != null ? " · seen " + (m.vuMin < 1 ? "now" : m.vuMin < 120 ? m.vuMin + " min ago" : Math.round(m.vuMin / 60) + " h ago") : "");
+      li.appendChild(n); li.appendChild(s); ul.appendChild(li);
+    });
+  }
+
+  // H-hour fields <-> time stamp
+  function tzZulu() { return document.querySelector("input[name=tz]:checked").value === "z"; }
+  function remplirH(ms) {
+    var d = new Date(ms), z = tzZulu();
+    $("#h-date").value = (z ? d.getUTCFullYear() : d.getFullYear()) + "-" + p2((z ? d.getUTCMonth() : d.getMonth()) + 1) + "-" + p2(z ? d.getUTCDate() : d.getDate());
+    $("#h-heure").value = p2(z ? d.getUTCHours() : d.getHours()) + ":" + p2(z ? d.getUTCMinutes() : d.getMinutes());
+  }
+  function lireH() {
+    var d = $("#h-date").value, t = $("#h-heure").value;
+    if (!d || !t) return null;
+    var a = d.split("-").map(Number), b = t.split(":").map(Number);
+    return tzZulu() ? Date.UTC(a[0], a[1] - 1, a[2], b[0], b[1]) : new Date(a[0], a[1] - 1, a[2], b[0], b[1]).getTime();
+  }
+  function apercuH() { var h = lireH(); $("#h-apercu").textContent = h ? "H " + dtg(h) + " · " + local(h) : ""; }
+  document.querySelectorAll("input[name=tz]").forEach(function (r) { r.addEventListener("change", function () { var h = etat && etat.equipe && etat.equipe.h; var cur = lireH(); if (cur || h) remplirH(cur || h); apercuH(); }); });
+  $("#h-date").addEventListener("input", apercuH); $("#h-heure").addEventListener("input", apercuH);
+  function lireRp() { var v = $("#rp").value.trim(); return v ? MGRS.depuisMgrs(v) : null; }
+  function apercuRp() {
+    var v = $("#rp").value.trim(), r = lireRp();
+    $("#rp-apercu").textContent = !v ? "" : r ? "✓ " + r.lat.toFixed(5) + ", " + r.lon.toFixed(5) : "Not a valid MGRS (example: 32U KA 9411 0062)";
+  }
+  $("#rp").addEventListener("input", apercuRp);
+  $("#ici").addEventListener("click", function () {
+    if (!navigator.geolocation) { msg($("#msg-op"), "This phone cannot give its position.", false); return; }
+    navigator.geolocation.getCurrentPosition(function (p) {
+      $("#rp").value = MGRS.versMgrs(p.coords.latitude, p.coords.longitude, 4); apercuRp();
+    }, function () { msg($("#msg-op"), "Position refused or unavailable.", false); }, { enableHighAccuracy: true, timeout: 15000 });
+  });
+
+  function envoyer(corps, el, txt) {
+    corps.jeton = jeton;
+    return AVIATOR.appel(corps).then(function (o) { afficher(o); if (txt) msg(el, txt, true); return o; })
+      .catch(function (err) { msg(el, err.message || "Error.", false); });
+  }
+  $("#form-code").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var c = $("#code").value.replace(/\D/g, "");
+    if (c.length !== 6) { msg($("#err-code"), "Enter the 6-digit code shown on your watch.", false); return; }
+    ouvrir(c);
+  });
+  $("#form-indic").addEventListener("submit", function (ev) { ev.preventDefault(); envoyer({ action: "tac.indic", indic: $("#indic").value }, $("#msg-indic"), "Saved. Your watch shows it within 5 minutes."); });
+  $("#form-creer").addEventListener("submit", function (ev) { ev.preventDefault(); envoyer({ action: "tac.creer", nom: $("#nom-equipe").value }, $("#msg-creer"), ""); });
+  $("#form-rejoindre").addEventListener("submit", function (ev) { ev.preventDefault(); envoyer({ action: "tac.rejoindre", code: $("#code-equipe").value }, $("#msg-rejoindre"), ""); });
+  $("#form-op").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var corps = { action: "tac.maj", op: $("#op").value }, h = lireH();
+    if (($("#h-date").value || $("#h-heure").value) && !h) { msg($("#msg-op"), "Enter both the date and the time of the H-hour.", false); return; }
+    if (h) corps.h = h;
+    if ($("#rp").value.trim()) {
+      var r = lireRp(); if (!r) { msg($("#msg-op"), "The rally point is not a valid MGRS.", false); return; }
+      corps.rp = { lat: r.lat, lon: r.lon, nom: $("#rp-nom").value.trim() || "RP" };
+    }
+    $("#envoyer").disabled = true;
+    envoyer(corps, $("#msg-op"), "Sent. Watch the ✓ list: every watch should have it within 5 minutes.").then(function () { $("#envoyer").disabled = false; });
+  });
+  $("#eff-h").addEventListener("click", function () { $("#h-date").value = ""; $("#h-heure").value = ""; apercuH(); envoyer({ action: "tac.maj", h: null }, $("#msg-op"), "H-hour cleared."); });
+  $("#eff-rp").addEventListener("click", function () { $("#rp").value = ""; apercuRp(); envoyer({ action: "tac.maj", rp: null }, $("#msg-op"), "Rally point cleared."); });
+  $("#quitter").addEventListener("click", function () { if (confirm("Leave this team?")) envoyer({ action: "tac.quitter" }, $("#msg-rejoindre"), "You left the team."); });
+  $("#partager").addEventListener("click", function () {
+    var e = etat && etat.equipe; if (!e) return;
+    var url = "https://watch.gokyo.lu/tactical/?team=" + e.code, txt = "Join team " + e.nom + " on Crosswind Tactical – team code " + codeAff(e.code);
+    if (navigator.share) { navigator.share({ title: "Crosswind Tactical", text: txt, url: url }).catch(function () {}); return; }
+    (navigator.clipboard ? navigator.clipboard.writeText(txt + " " + url) : Promise.reject()).then(function () { msg($("#msg-partage"), "Copied: " + url, true); })
+      .catch(function () { msg($("#msg-partage"), url, true); });
+  });
+  var q = new URLSearchParams(location.search).get("c");
+  if (q && /^\d{6}$/.test(q)) { $("#code").value = q; ouvrir(q); }
+})();
+</script>
+</body>
+</html>
