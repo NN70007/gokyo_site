@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crosswind Twilight – free Garmin watch face: countdown to dark and to first light</title>
+<meta name="description" content="Free Garmin watch face for pilots, mountaineers and runners: time left before dark, time until first light, altitude or pressure altitude. Works offline, collects nothing.">
+<link rel="canonical" href="https://watch.gokyo.lu/twilight/">
+<meta name="theme-color" content="#0A0C0F">
+<link rel="icon" type="image/svg+xml" href="/crosswind/img/icon.svg?v=2">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Crosswind Twilight">
+<meta property="og:title" content="Crosswind Twilight – Down before dark?">
+<meta property="og:description" content="Free Garmin watch face: countdown to dark and to first light, altitude. For pilots, mountaineers and runners.">
+<meta property="og:url" content="https://watch.gokyo.lu/twilight/">
+<meta property="og:image" content="https://watch.gokyo.lu/twilight/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root{--fond:#0A0C0F;--carte:#12151A;--trait:#23272E;--encre:#F5F5F2;--encre2:#B9BEC4;--encre3:#8A9097;--ambre:#FFB020;--bleu:#4F8FE8}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--fond);color:var(--encre);font:400 19px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--ambre)}
+  header{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid var(--trait)}
+  header .marque{font:800 17px/1 Inter,system-ui,sans-serif;letter-spacing:2px;color:var(--encre);text-decoration:none}
+  header .marque span{color:var(--ambre)}
+  header nav a{color:var(--encre2);text-decoration:none;font-size:16px;margin-left:16px;white-space:nowrap}
+  @media (max-width:520px){header nav .large{display:none}}
+  main{max-width:980px;margin:0 auto;padding:0 22px 60px}
+  .hero{display:grid;grid-template-columns:1fr;gap:18px;padding:34px 0 10px}
+  .hero img{width:100%;height:auto;border-radius:18px;display:block}
+  h1{font:800 44px/1.1 Inter,system-ui,sans-serif;margin:0;letter-spacing:.5px}
+  h1 small{display:block;font-size:18px;letter-spacing:3px;color:var(--encre3);margin-bottom:6px}
+  .accroche{font-size:22px;color:var(--encre2);margin:8px 0 0}
+  .bouton{display:inline-block;margin-top:18px;padding:16px 26px;border-radius:14px;background:var(--ambre);color:#111;font:800 20px Inter,system-ui,sans-serif;text-decoration:none}
+  .gratuit{display:inline-block;margin-left:12px;color:var(--bleu);font-weight:800;letter-spacing:2px}
+  h2{font:800 28px/1.2 Inter,system-ui,sans-serif;margin:46px 0 14px}
+  .ecrans{display:grid;grid-template-columns:1fr;gap:18px}
+  .ecran{background:var(--carte);border:1px solid var(--trait);border-radius:18px;padding:16px;display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}
+  .ecran img{width:150px;height:150px;border-radius:12px}
+  .ecran h3{margin:0 0 4px;font:800 20px Inter,system-ui,sans-serif}
+  .ecran p{margin:0;color:var(--encre2);font-size:17px}
+  .ambre{color:var(--ambre)} .bleu{color:var(--bleu)}
+  details{background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:14px 18px;margin:10px 0}
+  summary{cursor:pointer;font-weight:700}
+  details p{color:var(--encre2);margin:10px 0 0}
+  .encart{border:1px solid var(--ambre);border-radius:16px;padding:18px 20px;margin-top:30px}
+  .encart p{margin:6px 0 0;color:var(--encre2)}
+  .note{font-size:15px;color:var(--encre3)}
+  footer{border-top:1px solid var(--trait);padding:20px 22px 40px;color:var(--encre3);font-size:14px;text-align:center}
+  footer a{color:var(--encre2)}
+  @media (min-width:820px){
+    .hero{grid-template-columns:1fr 1.2fr;align-items:center}
+    .ecrans{grid-template-columns:1fr 1fr}
+    h1{font-size:54px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="marque" href="/twilight/">CROSSWIND <span>TWILIGHT</span></a>
+  <nav><a class="large" href="#screens">Screens</a><a class="large" href="#faq">FAQ</a><a href="/crosswind/">Crosswind METAR</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <h1><small>FREE GARMIN WATCH FACE</small>Down before dark?</h1>
+      <p class="accroche">Crosswind Twilight counts down to darkness – and back to first light. For pilots, mountaineers, trail runners and anyone who plans around daylight.</p>
+      <a class="bouton" id="store" href="https://apps.garmin.com/apps/dbee11f0-c88d-4461-bc9b-7861daebcbb8">Get it on Connect IQ</a><span class="gratuit">FREE</span>
+      <p class="note" id="attente">Just released: if the Store page is not open yet, Garmin is still reviewing it – try again in a day or two.</p>
+    </div>
+    <img src="img/hero.jpg" width="1440" height="720" alt="Crosswind Twilight watch face: DARK IN 01 56 by day, LIGHT IN 07 03 at night">
+  </section>
+
+  <h2 id="screens">The screens, explained</h2>
+  <div class="ecrans">
+    <div class="ecran"><img src="img/shot1.jpg" alt="DARK IN 01 56" loading="lazy"><div><h3 class="ambre">DARK IN 01 56</h3><p>Time left before civil twilight ends: the last useful light on the mountain, the start of night for VFR flying.</p></div></div>
+    <div class="ecran"><img src="img/shot2.jpg" alt="LIGHT IN 07 03" loading="lazy"><div><h3 class="bleu">LIGHT IN 07 03</h3><p>After dark, the countdown turns around: time until first light – when you can switch off your headlamp.</p></div></div>
+    <div class="ecran"><img src="img/shot3.jpg" alt="Pressure altitude above 10,000 ft" loading="lazy"><div><h3>ALTITUDE</h3><p>From your watch's altimeter, in metres or feet. Pilots can switch to pressure altitude (1013 hPa): amber above 10,000 ft.</p></div></div>
+    <div class="ecran"><img src="img/shot4.jpg" alt="Midnight sun" loading="lazy"><div><h3>MIDNIGHT SUN</h3><p>No night or no day at all near the poles? The watch says so: NO DARK TODAY or NO LIGHT TODAY.</p></div></div>
+    <div class="ecran"><img src="img/shot5.jpg" alt="Crosswind Twilight on a fenix 6" loading="lazy"><div><h3>THE DIAL</h3><p>The amber ticks show twilight on the minute ring, the Z marks the UTC (Zulu) hour, the date sits at 3 o'clock. Works on the fēnix 6 series and the AMOLED models.</p></div></div>
+  </div>
+
+  <h2 id="faq">Questions</h2>
+  <details><summary>How is the countdown computed?</summary><p>From the sun's position at your watch's last GPS fix: civil twilight is when the sun is 6° below the horizon. Everything is computed on the watch, offline. The times match astronomical tables within about 2 minutes at mid-latitudes, a few more near the poles.</p></details>
+  <details><summary>The watch says WAITING FOR GPS</summary><p>The watch has never had a position yet. Start any GPS activity once (a walk, a run) and the countdown appears.</p></details>
+  <details><summary>Why does pressure altitude differ from my airfield elevation?</summary><p>Pressure altitude uses the standard setting 1013 hPa / 29.92 inHg, not today's QNH: it differs from the real altitude by about 30 ft per hPa. That is the altitude used for flight levels and aircraft performance. Hikers should keep the default setting (watch altimeter).</p></details>
+  <details><summary>Settings</summary><p>In the Garmin Connect app, on your phone: Altitude (watch altimeter or pressure altitude), Unit (as on the watch, metres or feet), Date (03 NOV or NOV 03).</p></details>
+  <details><summary>Privacy</summary><p>This watch face collects nothing. It has no internet access and no background task: your position never leaves your watch. This page counts visits anonymously, without cookies.</p></details>
+
+  <div class="encart">
+    <strong>Pilots: want the wind?</strong>
+    <p>Crosswind METAR adds the live runway wind, crosswind and the full METAR for your airports. Same dial, same family. <a href="/crosswind/">See Crosswind METAR</a></p>
+  </div>
+
+  <p class="note" style="margin-top:30px">Information only – not for navigation or mountain safety decisions. Twilight times are calculated and may differ from official sources by a few minutes; always check official sunset and night times, your altimeter setting and local conditions.</p>
+</main>
+<footer>
+  Crosswind Twilight by NiderLabs · published by GOKYO S.à r.l.-S, Luxembourg · <a href="/crosswind/legal/">Legal notice</a>
+</footer>
+<script src="/visite.js?v=1" defer></script>
+</body>
+</html>
